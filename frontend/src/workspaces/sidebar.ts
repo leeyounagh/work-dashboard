@@ -27,7 +27,8 @@ export interface SidebarHandlers {
   addFolder(): void;
   removeFolder(index: number): void;
   save(): void;
-  remove(): void;
+  /** Deletes the workspace with this id (asks first). */
+  remove(id: string): void;
   reorderWorkspaces(from: string, to: string, where: Where): void;
   reorderFolders(from: string, to: string, where: Where): void;
 }
@@ -55,7 +56,10 @@ function renderList(state: SidebarState, h: SidebarHandlers): HTMLElement {
     item.setAttribute('aria-current', String(selected));
     const li = node('li', 'ws-row');
     li.dataset.sortKey = ws.id;
-    li.append(grip(), item);
+    const del = button('×', 'icon ws-delete', () => h.remove(ws.id));
+    del.title = '워크스페이스 삭제';
+    del.setAttribute('aria-label', `${ws.name} 워크스페이스 삭제`);
+    li.append(grip(), item, del);
     list.append(li);
   }
   if (state.workspaces.length === 0 && !state.draft) {
@@ -112,7 +116,7 @@ function renderEditor(state: SidebarState, draft: Workspace, h: SidebarHandlers)
   const save = button(draft.id ? '저장' : '만들기', 'primary', () => h.save());
   save.disabled = !canSave(state);
   actions.append(save);
-  if (draft.id) actions.append(button('삭제', 'danger', () => h.remove()));
+  if (draft.id) actions.append(button('삭제', 'danger', () => h.remove(draft.id)));
 
   form.append(
     label('이름', 'ws-name'),

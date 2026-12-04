@@ -16,7 +16,8 @@
  * - every composition send starts at the earliest composition not yet sent,
  *   so whichever send runs first sends everything outstanding exactly once;
  * - a key's deferred diff stops where the next key or composition began, and
- *   is sent before any other key (Enter, Ctrl+C) or a blur clears the input.
+ *   is sent before any other key (Enter, Ctrl+C) or a blur clears the input;
+ * - a key's diff sends only what changed, never the whole line again.
  * Remove it once xterm ships a fix.
  */
 import type { Terminal } from '@xterm/xterm';
@@ -126,11 +127,28 @@ function pendingKeys(h: Helper, send: (data: string) => void): { cutAt(pos: numb
   };
 }
 
-/** xterm's diff of the textarea around one key: a character typed, or a deletion. */
+/**
+ * Sends what changed in the textarea around one key: a DEL per character
+ * removed after the common start, then what replaced them. xterm instead
+ * used after.replace(before, ''), which resends the whole line whenever the
+ * IME rewrote anything before the key (느 → 는), since before is then no
+ * longer found in after.
+ */
 function sendDiff(before: string, after: string, send: (data: string) => void): void {
-  if (after.length > before.length) send(after.replace(before, ''));
-  else if (after.length < before.length) send(DEL);
-  else if (after !== before) send(after);
+  const common = commonPrefixLength(before, after);
+  // One DEL per character (code point), not per UTF-16 unit.
+  const data = DEL.repeat(Array.from(before.slice(common)).length) + after.slice(common);
+  if (data.length > 0) send(data);
+}
+
+/** Length of the shared start of a and b, never splitting a surrogate pair. */
+function commonPrefixLength(a: string, b: string): number {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  // A pair is two UTF-16 units: when they differ only in the low unit, start at the high one.
+  const stoppedInside = i < Math.max(a.length, b.length);
+  if (i > 0 && stoppedInside && /[\uD800-\uDBFF]/.test(a[i - 1])) i--;
+  return i;
 }
 
 /** Sends a finished composition: now when a key ends it, else once the textarea holds the committed text. */

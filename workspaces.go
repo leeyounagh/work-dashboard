@@ -85,3 +85,11 @@ func (a *App) DeleteWorkspace(id string) error {
 func (a *App) PickFolder() (string, error) {
 	return a.deps.PickFolder(a.ctx)
 }
+
+// Confirm asks a yes/no question in a native system dialog.
+func (a *App) Confirm(title, message string) (bool, error) {
+	if a.deps.Confirm == nil {
+		return false, errors.New("확인 창을 띄울 수 없습니다")
+	}
+	return a.deps.Confirm(a.ctx, title, message)
+}

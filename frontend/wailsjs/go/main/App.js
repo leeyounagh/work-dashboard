@@ -10,6 +10,10 @@ export function ClaudeStatus() {
   return window['go']['main']['App']['ClaudeStatus']();
 }
 
+export function Confirm(arg1, arg2) {
+  return window['go']['main']['App']['Confirm'](arg1, arg2);
+}
+
 export function CustomSprites() {
   return window['go']['main']['App']['CustomSprites']();
 }
