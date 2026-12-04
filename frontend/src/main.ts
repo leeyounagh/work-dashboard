@@ -2,6 +2,7 @@ import './styles/tokens.css';
 import './styles/app.css';
 
 import {
+  Confirm,
   DeleteWorkspace,
   PickFolder,
   AddTodo,
@@ -318,18 +319,28 @@ function createWorkspaceController(onSelectionChange: (selection: Selection) => 
       if (isNew) markNewWorkspace(result.id);
       await reload(result.id);
     },
-    remove: async () => {
+    remove: async (id) => {
       // Name the saved workspace, not an unsaved edit of its name.
-      const draft = saved();
-      const message = `「${draft?.name}」 워크스페이스를 삭제할까요? 폴더는 지워지지 않고, 이 워크스페이스에서 연 터미널은 모두 닫힙니다.`;
-      if (!draft || !window.confirm(message)) return;
+      const target = state.workspaces.find((w) => w.id === id);
+      if (!target) return;
+      const unsaved = id === state.selectedId && state.dirty ? ' 저장하지 않은 변경 사항도 사라집니다.' : '';
+      const message = `「${target.name}」 워크스페이스를 삭제할까요? 폴더는 지워지지 않고, 이 워크스페이스에서 연 터미널은 모두 닫힙니다.${unsaved}`;
       try {
-        await DeleteWorkspace(draft.id);
-        onDeleted(draft.id);
-        await reload(null);
+        // A system dialog, so it is clear this deletes something for real.
+        if (!(await Confirm('워크스페이스 삭제', message))) return;
+        await DeleteWorkspace(id);
       } catch (err) {
         toast(String(err));
+        return;
       }
+      onDeleted(id);
+      if (id === state.selectedId) {
+        await reload(null);
+        return;
+      }
+      // Another workspace is open, possibly with unsaved edits: keep it as is.
+      state = { ...state, workspaces: state.workspaces.filter((w) => w.id !== id) };
+      render(false);
     },
   };
 

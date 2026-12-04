@@ -125,6 +125,7 @@ func main() {
 		PickFolder: func(ctx context.Context) (string, error) {
 			return runtime.OpenDirectoryDialog(ctx, runtime.OpenDialogOptions{Title: "워크스페이스에 추가할 폴더"})
 		},
+		Confirm:       confirmDialog,
 		DevLocked:     devBuild && os.Getenv("WD_DEV_UNLOCK") != "1",
 		Bridge:        br,
 		GitHub:        github.GH,
@@ -166,4 +167,22 @@ func main() {
 	if err != nil {
 		log.Fatalf("work-dashboard: %v", err)
 	}
+}
+
+// confirmDialog shows a native question dialog. Windows ignores custom button
+// labels and answers "Yes"/"No"; macOS returns the label of the button pressed.
+func confirmDialog(ctx context.Context, title, message string) (bool, error) {
+	const yes, no = "Yes", "No"
+	answer, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
+		Type:          runtime.QuestionDialog,
+		Title:         title,
+		Message:       message,
+		Buttons:       []string{yes, no},
+		DefaultButton: no,
+		CancelButton:  no,
+	})
+	if err != nil {
+		return false, fmt.Errorf("확인 창을 띄우지 못했습니다: %w", err)
+	}
+	return answer == yes, nil
 }

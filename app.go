@@ -52,6 +52,8 @@ type Deps struct {
 	NewSessionID func() string
 	// PickFolder shows a native folder picker ("" when cancelled).
 	PickFolder func(ctx context.Context) (string, error)
+	// Confirm shows a native yes/no dialog and reports whether the user said yes.
+	Confirm func(ctx context.Context, title, message string) (bool, error)
 	// DevLocked disables every binding that runs commands or returns local
 	// data. `wails dev` exposes bound methods to any web page over its
 	// websocket, so dev builds lock them unless WD_DEV_UNLOCK=1 is set.

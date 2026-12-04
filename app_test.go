@@ -101,8 +101,11 @@ func newHarnessWith(t *testing.T, newProc func() term.Process) *harness {
 		NotesDir:     t.TempDir(),
 		NewSessionID: func() string { return "sess-1" },
 		PickFolder:   func(context.Context) (string, error) { return `C:\picked`, nil },
-		Bridge:       fakeBridge{},
-		RunDir:       t.TempDir(),
+		Confirm: func(_ context.Context, title, message string) (bool, error) {
+			return title == "워크스페이스 삭제" && message == "지울까요?", nil
+		},
+		Bridge: fakeBridge{},
+		RunDir: t.TempDir(),
 	})
 	t.Cleanup(func() { h.app.shutdown(context.Background()) })
 	return h
@@ -273,6 +276,16 @@ func TestPickFolderAndInfo(t *testing.T) {
 	}
 	if h.app.Info().Version == "" || len(h.app.WidgetCatalog()) == 0 {
 		t.Fatal("info/catalog empty")
+	}
+}
+
+func TestConfirmAsksThroughTheSystemDialog(t *testing.T) {
+	h := newHarness(t)
+	if ok, err := h.app.Confirm("워크스페이스 삭제", "지울까요?"); err != nil || !ok {
+		t.Fatalf("Confirm = %v, %v; want true", ok, err)
+	}
+	if ok, err := h.app.Confirm("워크스페이스 삭제", "다른 질문"); err != nil || ok {
+		t.Fatalf("Confirm = %v, %v; want false", ok, err)
 	}
 }
 

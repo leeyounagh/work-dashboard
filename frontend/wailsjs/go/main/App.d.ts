@@ -13,6 +13,8 @@ export function AddTodo(arg1:string,arg2:string):Promise<Array<main.Todo>>;
 
 export function ClaudeStatus():Promise<main.ClaudeUsageData>;
 
+export function Confirm(arg1:string,arg2:string):Promise<boolean>;
+
 export function CustomSprites():Promise<main.Sprites>;
 
 export function DeleteTodo(arg1:string,arg2:string):Promise<Array<main.Todo>>;

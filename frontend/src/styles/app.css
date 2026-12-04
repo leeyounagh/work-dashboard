@@ -126,6 +126,9 @@ textarea.field { resize: vertical; }
 }
 .ws-item:hover { background: var(--panel-raised); }
 .ws-item.selected { background: var(--panel-raised); border-left-color: var(--accent); }
+.ws-delete { flex: none; margin-right: 6px; visibility: hidden; }
+.ws-row:hover .ws-delete, .ws-row:focus-within .ws-delete { visibility: visible; }
+.ws-delete:hover, .ws-delete:focus-visible { color: var(--danger); }
 .ws-editor { display: flex; flex-direction: column; gap: 6px; padding: 12px; }
 .ws-editor .label { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
 .folders { list-style: none; margin: 0; padding: 0; }
