@@ -207,6 +207,45 @@ describe('composition fix', () => {
     expect(sent.join('')).toBe('1');
   });
 
+  /** A key typed through the IME after which the IME rewrites text before it. */
+  const imeRewrite = (value: string) => {
+    keydown('Process', 229);
+    ta.value = value;
+    fire(new InputEvent('input', { data: value.slice(-1), inputType: 'insertText', bubbles: true, composed: true }));
+  };
+
+  it('does not resend the whole line when the IME rewrote text before the key', async () => {
+    fixComposition(term);
+    compose('ㅇ', '아', '안');
+    next('ㄴ', '녀', '녕');
+    space();
+    await timers();
+    expect(sent.join('')).toBe('안녕 ');
+    // The space became 하 and a new space followed: only that change goes out.
+    imeRewrite('안녕하 ');
+    await timers();
+    expect(sent.join('')).toBe('안녕 \x7f하 ');
+  });
+
+  it('sends only the changed character when the IME replaced one in place', async () => {
+    fixComposition(term);
+    imeDigit('1');
+    imeDigit('2');
+    await timers();
+    imeRewrite('13');
+    await timers();
+    expect(sent.join('')).toBe('12\x7f3');
+  });
+
+  it('replaces an emoji with one DEL and never splits it', async () => {
+    fixComposition(term);
+    imeRewrite('a😀');
+    await timers();
+    imeRewrite('a😁');
+    await timers();
+    expect(sent).toEqual(['a😀', '\x7f😁']);
+  });
+
   it('leaves plain typing alone', async () => {
     fixComposition(term);
     // xterm sends a lower-case letter on keydown (and cancels the keypress).
