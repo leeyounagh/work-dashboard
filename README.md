@@ -118,6 +118,8 @@ Claude 화면에서 마우스로 드래그해 선택하면 바로 클립보드�
 `settings.json` 은 내 PC 에만 두는 선택 설정입니다. 예를 들어 `{"claudePermissionMode": "bypassPermissions"}` 로 두면
 대시보드에서 여는 Claude 세션이 모두 `--permission-mode bypassPermissions` 로 시작합니다
 (`acceptEdits` · `auto` · `bypassPermissions` · `dontAsk` · `manual` · `plan`). 파일이 없으면 Claude 기본 모드입니다.
+`"claudeModel": "claude-opus-5-6"` 을 함께 넣으면 대시보드 세션만 `--model claude-opus-5-6` 으로 시작합니다
+(`opus` · `sonnet` 같은 별칭도 됩니다). 비워 두면 Claude Code 의 기본 모델입니다.
 `WD_DATA_DIR=<절대 경로>` 로 다른 데이터 폴더를 쓸 수 있습니다 (데모·스크린샷용).
 
 ### 내 캐릭터 쓰기
@@ -270,6 +272,8 @@ Login tokens and API keys are never written there.
 `settings.json` holds optional preferences that stay on your machine: `{"claudePermissionMode": "bypassPermissions"}`
 starts every Claude session the dashboard opens with `--permission-mode bypassPermissions` (`acceptEdits`, `auto`,
 `bypassPermissions`, `dontAsk`, `manual` or `plan`). Without the file Claude uses its default mode.
+Add `"claudeModel": "claude-opus-5-6"` to start only the dashboard's sessions with `--model claude-opus-5-6`
+(aliases such as `opus` or `sonnet` work too). Leave it out to use Claude Code's default model.
 Set `WD_DATA_DIR=<absolute path>` to use another data folder (demos, screenshots).
 
 ### Your own characters

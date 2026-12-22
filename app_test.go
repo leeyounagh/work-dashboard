@@ -379,6 +379,40 @@ func TestOpenClaudeReportsBrokenWorkspaceFile(t *testing.T) {
 	}
 }
 
+func TestOpenClaudeUsesModelSetting(t *testing.T) {
+	h := newHarness(t)
+	h.app.deps.ClaudeModel = "claude-opus-5-6"
+	saved, err := h.app.SaveWorkspace(workspace.Workspace{Name: "gw", Folders: []string{t.TempDir()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.app.OpenClaude(saved.ID, 100, 30); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.specs) == 0 {
+		t.Fatal("no terminal started")
+	}
+	args := h.specs[0].Args
+	i := slices.Index(args, "--model")
+	if i < 0 || i+1 >= len(args) || args[i+1] != "claude-opus-5-6" {
+		t.Fatalf("args = %q", args)
+	}
+}
+
+func TestOpenClaudeWithoutModelSettingAddsNoFlag(t *testing.T) {
+	h := newHarness(t)
+	saved, err := h.app.SaveWorkspace(workspace.Workspace{Name: "gw", Folders: []string{t.TempDir()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.app.OpenClaude(saved.ID, 100, 30); err != nil {
+		t.Fatal(err)
+	}
+	if slices.Contains(h.specs[0].Args, "--model") {
+		t.Fatalf("args = %q", h.specs[0].Args)
+	}
+}
+
 func TestOpenClaudeUsesPermissionModeSetting(t *testing.T) {
 	h := newHarness(t)
 	h.app.deps.ClaudePermissionMode = "bypassPermissions"

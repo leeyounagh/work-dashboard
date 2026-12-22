@@ -119,6 +119,7 @@ func main() {
 		Emit:                 func(ctx context.Context, name string, data any) { runtime.EventsEmit(ctx, name, data) },
 		FindClaude:           func() (string, error) { return exec.LookPath("claude") },
 		ClaudePermissionMode: settings.ClaudePermissionMode,
+		ClaudeModel:          settings.ClaudeModel,
 		Shell:                preferredShell(),
 		NotesDir:             filepath.Join(filepath.Dir(dir), "notes"),
 		NewSessionID:         func() string { return uuid.NewString() },

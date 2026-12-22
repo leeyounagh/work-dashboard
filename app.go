@@ -44,6 +44,9 @@ type Deps struct {
 	// ClaudePermissionMode starts dashboard Claude sessions in this mode
 	// ("" = claude's default), from the user's settings.json.
 	ClaudePermissionMode string
+	// ClaudeModel starts dashboard Claude sessions on this model
+	// ("" = claude's default), from the user's settings.json.
+	ClaudeModel string
 	// Shell is the interactive shell executable for plain terminals.
 	Shell string
 	// NotesDir holds workspace notes passed to claude.
