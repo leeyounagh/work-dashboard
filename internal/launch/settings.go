@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
 	"slices"
 )
 
@@ -15,12 +16,21 @@ type Settings struct {
 	// ClaudePermissionMode starts every dashboard Claude session in this
 	// mode (claude --permission-mode), e.g. "bypassPermissions".
 	ClaudePermissionMode string `json:"claudePermissionMode"`
+	// ClaudeModel starts every dashboard Claude session on this model
+	// (claude --model), e.g. "claude-opus-5-6" or an alias like "opus".
+	ClaudeModel string `json:"claudeModel,omitempty"`
 }
 
 // permissionModes are the values claude --permission-mode accepts (claude 2.1.311).
 var permissionModes = []string{"acceptEdits", "auto", "bypassPermissions", "dontAsk", "manual", "plan"}
 
 func validPermissionMode(mode string) bool { return slices.Contains(permissionModes, mode) }
+
+// modelPattern is a model ID or alias such as claude-opus-5-6 or opus[1m]: it
+// must not start with "-", so it can never be read as another claude flag.
+var modelPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._\[\]-]{0,63}$`)
+
+func validModel(model string) bool { return modelPattern.MatchString(model) }
 
 // LoadSettings reads the settings file. A missing file means the defaults;
 // a broken one returns the defaults with an error to log.
@@ -42,6 +52,9 @@ func LoadSettings(path string) (Settings, error) {
 	}
 	if s.ClaudePermissionMode != "" && !validPermissionMode(s.ClaudePermissionMode) {
 		return Settings{}, fmt.Errorf("claudePermissionMode %q 는 지원하지 않는 값입니다 (%v)", s.ClaudePermissionMode, permissionModes)
+	}
+	if s.ClaudeModel != "" && !validModel(s.ClaudeModel) {
+		return Settings{}, fmt.Errorf("claudeModel %q 는 모델 ID 형식이 아닙니다 (예: claude-opus-5-6, opus)", s.ClaudeModel)
 	}
 	return s, nil
 }

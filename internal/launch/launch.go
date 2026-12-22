@@ -29,6 +29,8 @@ type ClaudeOptions struct {
 	Prompt        string // optional first prompt, e.g. "/qa-2pass ..."
 	// PermissionMode is claude's --permission-mode ("" = claude's own default).
 	PermissionMode string
+	// Model is claude's --model ("" = claude's own default).
+	Model string
 }
 
 // ClaudeSpec runs claude in the first folder and adds the others with --add-dir.
@@ -61,6 +63,12 @@ func ClaudeSpec(ws workspace.Workspace, opts ClaudeOptions) (term.Spec, error) {
 			return term.Spec{}, fmt.Errorf("지원하지 않는 권한 모드입니다: %q", opts.PermissionMode)
 		}
 		args = append(args, "--permission-mode", opts.PermissionMode)
+	}
+	if opts.Model != "" {
+		if !validModel(opts.Model) {
+			return term.Spec{}, fmt.Errorf("지원하지 않는 모델 이름입니다: %q", opts.Model)
+		}
+		args = append(args, "--model", opts.Model)
 	}
 	if opts.Prompt != "" {
 		// "--" ends the options: --mcp-config takes several values and would
